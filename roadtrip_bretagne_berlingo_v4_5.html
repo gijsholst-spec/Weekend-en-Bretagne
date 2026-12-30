@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roadtrip Bretagne — Citroën Berlingo (depuis Segré-en-Anjou Bleu)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#243E36">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <style>
+    :root {
+      --forest: #243E36;
+      --forest-light: #35584D;
+      --terracotta: #C2593F;
+      --terracotta-dark: #A3452E;
+      --beige: #EFECE6;
+      --cream: #FAF8F5;
+      --sand: #E2DBD0;
+      --ink: #222625;
+      --ink-muted: #5A6360;
+      --gold: #C6934B;
+      --white: #FFFFFF;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 2px 8px rgba(36, 62, 54, 0.06);
+      --shadow-md: 0 8px 24px rgba(36, 62, 54, 0.10);
+      --shadow-lg: 0 16px 40px rgba(36, 62, 54, 0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html {
+      scroll-behavior: smooth;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--cream);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    h1, h2, h3, h4, .serif { font-family: 'Lora', Georgia, serif; color: var(--forest); line-height: 1.25; }
+    a { color: var(--terracotta); text-decoration: none; transition: color 0.2s; }
+    a:hover { color: var(--terracotta-dark); }
+
+    .navbar {
+      position: sticky; top: 0; z-index: 1000;
+      background: rgba(250, 248, 245, 0.94);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--sand); padding: 0.75rem 1.25rem;
+    }
+    .nav-container { max-width: 1240px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .brand { display: flex; align-items: center; gap: 0.65rem; font-family: 'Lora', serif; font-weight: 700; font-size: 1.12rem; color: var(--forest); white-space: nowrap; }
+    .brand-badge { background: var(--terracotta); color: var(--white); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.7rem; font-weight: 700; padding: 0.15rem 0.45rem; border-radius: 6px; }
+    .nav-links { display: flex; align-items: center; gap: 0.35rem; overflow-x: auto; scrollbar-width: none; padding: 0.2rem 0; }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-link { color: var(--ink-muted); font-size: 0.88rem; font-weight: 600; padding: 0.45rem 0.85rem; border-radius: 99px; white-space: nowrap; transition: all 0.2s ease; }
+    .nav-link:hover, .nav-link.active { background: var(--forest); color: var(--white); }
+
+    .offline-notice { background: var(--beige); border-bottom: 1px solid var(--sand); padding: 0.45rem 1rem; font-size: 0.8rem; color: var(--ink-muted); text-align: center; }
+    .offline-notice strong { color: var(--forest); }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+    section { margin-bottom: 4rem; scroll-margin-top: 80px; }
+    .section-header { margin-bottom: 1.75rem; }
+    .section-eyebrow { display: inline-block; text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.75rem; font-weight: 700; color: var(--terracotta); margin-bottom: 0.35rem; }
+    .section-title { font-size: clamp(1.65rem, 3vw, 2.25rem); margin-bottom: 0.5rem; }
+    .section-subtitle { color: var(--ink-muted); max-width: 740px; font-size: 0.98rem; }
+
+    .hero {
+      position: relative; border-radius: var(--radius-lg); overflow: hidden;
+      background: var(--forest); color: var(--white); min-height: 440px;
+      display: flex; align-items: flex-end; box-shadow: var(--shadow-lg); margin-bottom: 2.5rem;
+    }
+    .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.58; }
+    .hero-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(25,44,38,0.25) 0%, rgba(20,36,31,0.92) 100%); }
+    .hero-content { position: relative; z-index: 2; padding: clamp(1.5rem, 4vw, 3rem); width: 100%; }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+    .tag-pill { background: rgba(255, 255, 255, 0.16); backdrop-filter: blur(6px); border: 1px solid rgba(255, 255, 255, 0.25); color: var(--white); padding: 0.3rem 0.75rem; border-radius: 99px; font-size: 0.8rem; font-weight: 600; }
+    .hero h1 { color: var(--white); font-size: clamp(1.9rem, 4.3vw, 2.95rem); margin-bottom: 0.75rem; max-width: 860px; }
+    .hero p { color: rgba(255, 255, 255, 0.92); font-size: clamp(0.98rem, 1.8vw, 1.1rem); max-width: 720px; margin-bottom: 1.35rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+    .duration-switcher-box {
+      background: rgba(255, 255, 255, 0.13); border: 1px solid rgba(255, 255, 255, 0.26);
+      backdrop-filter: blur(8px); border-radius: var(--radius-md); padding: 0.9rem 1.05rem; margin-bottom: 1.25rem; max-width: 760px;
+    }
+    .duration-switcher-label { display: block; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.07em; color: #F4C790; font-weight: 700; margin-bottom: 0.55rem; }
+    .duration-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.65rem; }
+    .duration-btn { text-align: left; background: rgba(255, 255, 255, 0.10); border: 1px solid rgba(255, 255, 255, 0.25); color: var(--white); border-radius: var(--radius-sm); padding: 0.75rem 0.9rem; cursor: pointer; transition: all 0.2s ease; font-family: inherit; }
+    .duration-btn strong { display: block; font-size: 0.94rem; margin-bottom: 0.2rem; }
+    .duration-btn small { display: block; font-size: 0.78rem; opacity: 0.9; line-height: 1.35; }
+    .duration-btn.active { background: var(--terracotta); border-color: #F4C790; box-shadow: 0 6px 18px rgba(0,0,0,0.22); }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.7rem 1.25rem; border-radius: var(--radius-md); font-weight: 600; font-size: 0.9rem; cursor: pointer; border: none; transition: all 0.2s ease; font-family: inherit; }
+    .btn-primary { background: var(--terracotta); color: var(--white); }
+    .btn-primary:hover { background: var(--terracotta-dark); color: var(--white); transform: translateY(-1px); }
+    .btn-secondary { background: var(--forest); color: var(--white); }
+    .btn-secondary:hover { background: var(--forest-light); color: var(--white); }
+    .btn-outline { background: var(--white); color: var(--forest); border: 1px solid var(--sand); }
+    .btn-outline:hover { background: var(--beige); color: var(--forest); }
+    .btn-ghost-light { background: rgba(255, 255, 255, 0.15); color: var(--white); border: 1px solid rgba(255, 255, 255, 0.35); }
+    .btn-sm { padding: 0.45rem 0.85rem; font-size: 0.82rem; border-radius: var(--radius-sm); }
+
+    .alert-banner { background: #FDF3EE; border-left: 5px solid var(--terracotta); border-radius: var(--radius-md); padding: 1.25rem 1.5rem; margin-bottom: 2rem; box-shadow: var(--shadow-sm); }
+    .alert-banner h3 { color: var(--terracotta-dark); font-size: 1.08rem; margin-bottom: 0.35rem; }
+    .alert-banner p { font-size: 0.93rem; color: var(--ink); }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    .stat-card { background: var(--white); border: 1px solid var(--sand); border-radius: var(--radius-md); padding: 1.25rem; box-shadow: var(--shadow-sm); }
+    .stat-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); font-weight: 700; margin-bottom: 0.3rem; }
+    .stat-value { font-family: 'Lora', serif; font-size: 1.55rem; font-weight: 700; color: var(--forest); }
+    .stat-note { font-size: 0.8rem; color: var(--ink-muted); margin-top: 0.25rem; }
+
+    .map-wrapper { background: var(--white); border: 1px solid var(--sand); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-md); }
+    .map-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 1rem 1.25rem; background: var(--beige); border-bottom: 1px solid var(--sand); }
+    .map-stage-pills { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .map-pill { background: var(--white); border: 1px solid var(--sand); color: var(--forest); padding: 0.35rem 0.7rem; border-radius: 99px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+    .map-pill:hover, .map-pill.active { background: var(--terracotta); color: var(--white); border-color: var(--terracotta); }
+    #roadtrip-map { width: 100%; height: 470px; z-index: 1; background: #E5E3DF; }
+    .map-footer-note { padding: 0.75rem 1.25rem; font-size: 0.82rem; color: var(--ink-muted); background: var(--cream); border-top: 1px solid var(--sand); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; }
+
+    .p4n-search-bar { padding: 1rem 1.25rem; background: #F4F1EA; border-top: 1px solid var(--sand); display: flex; flex-direction: column; gap: 0.75rem; }
+    .p4n-search-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem; }
+    .p4n-search-title { font-weight: 700; font-size: 0.9rem; color: var(--forest); }
+    .p4n-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+    .p4n-select, .p4n-input { padding: 0.42rem 0.65rem; border: 1px solid var(--sand); border-radius: var(--radius-sm); background: var(--white); color: var(--ink); font-family: inherit; font-size: 0.82rem; font-weight: 600; }
+    .p4n-filter-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+    .p4n-filter-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .p4n-chip { background: var(--white); border: 1px solid var(--sand); color: var(--forest); padding: 0.28rem 0.65rem; border-radius: 99px; font-size: 0.76rem; font-weight: 600; cursor: pointer; }
+    .p4n-chip.active { background: var(--forest); color: var(--white); border-color: var(--forest); }
+
+    .custom-pin { background: var(--terracotta); color: var(--white); border: 3px solid var(--white); border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; box-shadow: 0 3px 10px rgba(0,0,0,0.3); }
+    .custom-pin.start-pin { background: var(--forest); }
+    .custom-pin.gps-pin { background: #1D6FD6; box-shadow: 0 0 0 6px rgba(29,111,214,0.25), 0 3px 10px rgba(0,0,0,0.35); }
+    .custom-pin.spot-pin { background: #8A4B2A; font-size: 0.78rem; }
+    .pin-mode-active { background: var(--forest) !important; color: var(--white) !important; border-color: var(--forest) !important; }
+
+    .stage-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
+    .stage-card { background: var(--white); border: 1px solid var(--sand); border-radius: var(--radius-lg); margin-bottom: 1.25rem; overflow: hidden; box-shadow: var(--shadow-sm); }
+    .stage-header { display: grid; grid-template-columns: 190px 1fr auto; gap: 1.25rem; align-items: center; padding: 1.15rem; cursor: pointer; user-select: none; }
+    .stage-thumb { width: 100%; height: 120px; object-fit: cover; border-radius: var(--radius-md); background: var(--beige); display: block; }
+    .stage-meta-top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem; }
+    .day-badge { background: var(--forest); color: var(--white); font-size: 0.75rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 6px; }
+    .drive-stats { font-size: 0.83rem; color: var(--ink-muted); font-weight: 600; }
+    .stage-title { font-size: 1.3rem; margin-bottom: 0.35rem; }
+    .stage-summary-short { font-size: 0.92rem; color: var(--ink-muted); }
+    .stage-toggle-btn { width: 40px; height: 40px; border-radius: 50%; background: var(--beige); color: var(--forest); display: flex; align-items: center; justify-content: center; font-weight: 700; transition: transform 0.25s ease; }
+    .stage-card.open .stage-toggle-btn { transform: rotate(180deg); background: var(--forest); color: var(--white); }
+    .stage-body { display: none; border-top: 1px solid var(--sand); padding: 1.5rem; background: var(--cream); }
+    .stage-card.open .stage-body { display: block; }
+    .stage-action-bar { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--sand); align-items: center; }
+
+    .weather-box { display: inline-flex; align-items: center; gap: 0.45rem; background: var(--beige); border: 1px solid var(--sand); color: var(--forest); padding: 0.35rem 0.7rem; border-radius: var(--radius-sm); font-size: 0.8rem; font-weight: 600; }
+    .plan-b-panel { display: none; margin-bottom: 1.15rem; background: #FDF7EC; border: 1px solid #E7C992; border-left: 5px solid var(--gold); border-radius: var(--radius-md); padding: 1rem 1.2rem; }
+    .plan-b-panel.active { display: block; }
+    .p4n-stage-panel { display: none; margin-bottom: 1.15rem; background: #F4F7F5; border: 1px solid #C6D8D0; border-left: 5px solid var(--forest); border-radius: var(--radius-md); padding: 1rem 1.15rem; }
+    .p4n-stage-panel.active { display: block; }
+    .p4n-suggestions-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.65rem; margin: 0.6rem 0 0.8rem; }
+    .p4n-suggestion-card { background: var(--white); border: 1px solid var(--sand); border-radius: var(--radius-sm); padding: 0.65rem 0.8rem; font-size: 0.82rem; display: flex; flex-direction: column; gap: 0.2rem; }
+
+    .rubrique-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.1rem; }
+    .info-block h4 { font-size: 0.96rem; color: var(--terracotta-dark); margin-bottom: 0.3rem; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; }
+    .info-block p { font-size: 0.9rem; color: var(--ink); }
+
+    .photo-logbook { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--sand); }
+    .photo-logbook-header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.85rem; }
+    .photo-logbook-title { font-family: 'Lora', serif; font-size: 1.08rem; font-weight: 700; color: var(--forest); }
+    .photo-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; }
+    .photo-polaroid { background: var(--white); border: 1px solid var(--sand); border-radius: var(--radius-md); padding: 0.5rem 0.5rem 0.75rem; box-shadow: var(--shadow-sm); }
+    .photo-polaroid img { width: 100%; height: 145px; object-fit: cover; border-radius: calc(var(--radius-md) - 4px); display: block; margin-bottom: 0.5rem; background: var(--beige); }
+    .photo-spot-name { font-weight: 700; font-size: 0.86rem; color: var(--forest); margin-bottom: 0.15rem; }
+    .photo-spot-desc { font-size: 0.78rem; color: var(--ink-muted); line-height: 1.35; }
+    .photo-spot-meta { margin-top: 0.45rem; padding-top: 0.4rem; border-top: 1px dashed var(--sand); display: flex; flex-direction: column; gap: 0.15rem; font-size: 0.74rem; }
+    .photo-gmaps-link { color: var(--terracotta); font-weight: 600; }
+    .photo-coords { color: var(--ink-muted); font-size: 0.71rem; }
+
+    .stage-thumb-link, .photo-click-link, .culture-img-link { position: relative; display: block; overflow: hidden; border-radius: var(--radius-md); }
+    .culture-img-link { border-radius: 0; }
+    .photo-loc-badge, .photo-loc-overlay {
+      position: absolute; top: 8px; right: 8px;
+      background: rgba(36, 62, 54, 0.88); color: #fff; font-size: 0.72rem; font-weight: 600;
+      padding: 0.22rem 0.55rem; border-radius: 999px; pointer-events: none; box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    }
+
+    .culture-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem; }
+    .culture-card { background: var(--white); border: 1px solid var(--sand); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; }
+    .culture-card img { width: 100%; height: 195px; object-fit: cover; display: block; background: var(--beige); }
+    .culture-card-body { padding: 1.35rem; flex: 1; display: flex; flex-direction: column; }
+    .culture-country { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--terracotta); margin-bottom: 0.25rem; }
+    .culture-card h3 { font-size: 1.22rem; margin-bottom: 0.55rem; }
+    .culture-card p { font-size: 0.9rem; color: var(--ink-muted); margin-bottom: 0.85rem; }
+    .culture-highlights { margin-top: auto; padding-top: 0.8rem; border-top: 1px solid var(--beige); font-size: 0.84rem; }
+
+    .reg-box { background: var(--forest); color: var(--white); border-radius: var(--radius-lg); padding: 1.75rem; margin-bottom: 2rem; box-shadow: var(--shadow-md); }
+    .reg-box h3 { color: var(--white); font-size: 1.35rem; margin-bottom: 0.5rem; }
+    .reg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.15rem; margin-top: 1rem; }
+    .reg-item { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: var(--radius-md); padding: 1.1rem; }
+    .reg-item h4 { color: #F4C790; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.95rem; margin-bottom: 0.35rem; }
+    .reg-item p { font-size: 0.88rem; color: rgba(255, 255, 255, 0.92); }
+    .van-spots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem; }
+    .van-card { background: var(--white); border: 1px solid var(--sand); border-radius: var(--radius-md); padding: 1.35rem; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 0.7rem; }
+    .van-card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
+    .verify-tag { background: var(--beige); color: var(--ink-muted); font-size: 0.74rem; font-weight: 600; padding: 0.15rem 0.5rem; border-radius: 4px; border: 1px solid var(--sand); }
+    .van-services { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .service-chip { background: var(--beige); color: var(--forest); font-size: 0.76rem; font-weight: 600; padding: 0.22rem 0.55rem; border-radius: 6px; }
+    .van-links { margin-top: auto; padding-top: 0.7rem; border-top: 1px solid var(--beige); display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+    .budget-layout { display: grid; grid-template-columns: 1.35fr 1fr; gap: 1.5rem; align-items: start; }
+    .budget-form-card { background: var(--white); border: 1px solid var(--sand); border-radius: var(--radius-lg); padding: 1.5rem; }
+    .budget-inputs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.35rem; }
+    .form-group label { font-size: 0.84rem; font-weight: 600; color: var(--forest); }
+    .form-group input { padding: 0.65rem 0.85rem; border: 1px solid var(--sand); border-radius: var(--radius-sm); font-family: inherit; font-size: 0.98rem; background: var(--cream); }
+    .budget-summary-card { background: var(--forest); color: var(--white); border-radius: var(--radius-lg); padding: 1.75rem; position: sticky; top: 85px; }
+    .budget-summary-card h3 { color: var(--white); font-size: 1.25rem; margin-bottom: 1rem; padding-bottom: 0.65rem; border-bottom: 1px solid rgba(255,255,255,0.15); }
+    .budget-total-amount { font-family: 'Lora', serif; font-size: 2.5rem; font-weight: 700; color: #F4C790; line-height: 1.15; margin-bottom: 1rem; }
+    .budget-sub-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-bottom: 1rem; }
+    .sub-metric { background: rgba(255,255,255,0.08); padding: 0.8rem; border-radius: var(--radius-md); }
+    .sub-metric span { display: block; font-size: 0.76rem; color: rgba(255,255,255,0.75); }
+    .budget-breakdown { font-size: 0.85rem; border-top: 1px solid rgba(255,255,255,0.15); padding-top: 0.9rem; display: flex; flex-direction: column; gap: 0.45rem; }
+    .breakdown-row { display: flex; justify-content: space-between; }
+
+    .checklist-card, .notebook-card { background: var(--white); border: 1px solid var(--sand); border-radius: var(--radius-lg); padding: 1.5rem; box-shadow: var(--shadow-sm); }
+    .progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem; font-weight: 600; font-size: 0.92rem; }
+    .progress-bar-bg { width: 100%; height: 10px; background: var(--beige); border-radius: 99px; overflow: hidden; margin-bottom: 1.35rem; }
+    .progress-bar-fill { height: 100%; background: var(--terracotta); width: 0%; transition: width 0.3s ease; }
+    .checklist-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.75rem; }
+    .check-item { display: flex; align-items: center; gap: 0.7rem; padding: 0.75rem 0.95rem; background: var(--cream); border: 1px solid var(--sand); border-radius: var(--radius-md); cursor: pointer; }
+    .check-item.checked { background: #EDF4F1; border-color: #B8D4C8; }
+    .check-item.checked span { text-decoration: line-through; color: var(--ink-muted); }
+
+    .notebook-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--sand); }
+    .notebook-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1.1rem; }
+    .note-field { display: flex; flex-direction: column; gap: 0.4rem; }
+    .note-field label { font-weight: 700; font-size: 0.9rem; color: var(--forest); }
+    .note-field textarea { width: 100%; min-height: 120px; padding: 0.85rem; border: 1px solid var(--sand); border-radius: var(--radius-md); background: var(--cream); font-family: inherit; font-size: 0.92rem; }
+
+
+    .stage-dossier { margin-top: 1.15rem; background: var(--white); border: 1px solid var(--sand); border-radius: var(--radius-md); padding: 1.25rem 1.35rem; }
+    .stage-dossier-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.85rem; padding-bottom: 0.65rem; border-bottom: 1px solid var(--beige); }
+    .stage-dossier-title { font-family: 'Lora', serif; font-size: 1.12rem; font-weight: 700; color: var(--forest); }
+    .stage-dossier-tag { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--terracotta); }
+    .dossier-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+    .dossier-block { background: var(--cream); border: 1px solid var(--sand); border-radius: var(--radius-sm); padding: 0.9rem 1rem; }
+    .dossier-block h5 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--forest); margin-bottom: 0.4rem; }
+    .dossier-block p { font-size: 0.88rem; color: var(--ink); line-height: 1.5; }
+    .dossier-list { list-style: none; display: flex; flex-direction: column; gap: 0.45rem; font-size: 0.86rem; }
+    .dossier-list li strong { color: var(--terracotta-dark); }
+    .dossier-quote { margin-top: 0.95rem; padding: 0.75rem 1rem; background: #F4F1EA; border-left: 4px solid var(--forest); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-family: 'Lora', serif; font-style: italic; font-size: 0.9rem; color: var(--forest); }
+
+
+    .culture-card { cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .culture-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+    .culture-cta-row { margin-top: 0.75rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 0.8rem; font-weight: 700; color: var(--terracotta); }
+
+    .culture-modal-backdrop {
+      position: fixed; inset: 0; z-index: 2000;
+      background: rgba(20, 36, 31, 0.72); backdrop-filter: blur(5px);
+      display: none; align-items: center; justify-content: center; padding: 1rem;
+    }
+    .culture-modal-backdrop.open { display: flex; }
+    .culture-modal {
+      background: var(--cream); border: 1px solid var(--sand); border-radius: var(--radius-lg);
+      max-width: 780px; width: 100%; max-height: 90vh; overflow-y: auto;
+      box-shadow: var(--shadow-lg); position: relative;
+    }
+    .culture-modal-hero { position: relative; height: 240px; background: var(--forest); }
+    .culture-modal-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .culture-modal-close {
+      position: absolute; top: 12px; right: 12px; width: 38px; height: 38px; border-radius: 50%;
+      border: none; background: rgba(250, 248, 245, 0.95); color: var(--forest);
+      font-weight: 700; font-size: 1.1rem; cursor: pointer; box-shadow: var(--shadow-sm);
+    }
+    .culture-modal-body { padding: 1.5rem; }
+    .culture-modal-meta { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.5rem; }
+    .culture-modal-pill { background: var(--beige); color: var(--forest); border: 1px solid var(--sand); font-size: 0.75rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 99px; }
+    .culture-modal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.9rem; margin: 1rem 0; }
+    .culture-modal-box { background: var(--white); border: 1px solid var(--sand); border-radius: var(--radius-md); padding: 0.95rem 1.05rem; }
+    .culture-modal-box h4 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--terracotta-dark); margin-bottom: 0.35rem; }
+    .culture-modal-box p, .culture-modal-box ul { font-size: 0.88rem; color: var(--ink); line-height: 1.5; }
+    .culture-modal-box ul { padding-left: 1.1rem; }
+    
+    .culture-modal-sections { display: flex; flex-direction: column; gap: 0.9rem; margin: 1rem 0; }
+    .culture-modal-wide { background: var(--white); border: 1px solid var(--sand); border-radius: var(--radius-md); padding: 1rem 1.15rem; }
+    .culture-modal-wide h4 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--forest); margin-bottom: 0.45rem; }
+    .culture-modal-wide p { font-size: 0.9rem; color: var(--ink); line-height: 1.55; }
+    .culture-modal-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.45rem; }
+    .culture-modal-chip { background: var(--cream); border: 1px solid var(--sand); border-radius: 999px; padding: 0.25rem 0.65rem; font-size: 0.78rem; color: var(--ink); }
+    .culture-modal-quote { padding: 0.85rem 1.1rem; background: #F4F1EA; border-left: 4px solid var(--terracotta); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-family: 'Lora', serif; font-style: italic; font-size: 0.93rem; color: var(--forest); }
+
+    .culture-modal-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; padding-top: 1rem; border-top: 1px solid var(--sand); }
+
+    footer { background: var(--forest); color: rgba(255,255,255,0.85); padding: 2.25rem 1.25rem; text-align: center; font-size: 0.88rem; }
+
+    @media (max-width: 860px) { .budget-layout { grid-template-columns: 1fr; } .budget-summary-card { position: static; } }
+    @media (max-width: 680px) { .stage-header { grid-template-columns: 1fr auto; } .stage-thumb { grid-column: 1 / -1; height: 165px; } #roadtrip-map { height: 350px; } }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="#accueil" class="brand">
+        <span>Roadtrip Bretagne Berlingo</span>
+        <span class="brand-badge">V4.5</span>
+      </a>
+      <nav class="nav-links" aria-label="Navigation principale">
+        <a href="#accueil" class="nav-link active">Accueil</a>
+        <a href="#carte" class="nav-link">Carte</a>
+        <a href="#etapes" class="nav-link">Étapes</a>
+        <a href="#culture" class="nav-link">Guide culturel</a>
+        <a href="#hebergements" class="nav-link">Hébergements van</a>
+        <a href="#budget" class="nav-link">Budget</a>
+        <a href="#checklist" class="nav-link">Checklist</a>
+        <a href="#carnet" class="nav-link">Carnet personnel</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="offline-notice">
+    <strong>Fichier autonome &amp; transférable (V4.5) :</strong> Vraies photos Wikimedia Commons avec repli automatique, tracé OSRM 2j &amp; 3j sans détour par Saint-Brieuc, accordéons 3 jours corrigés, météo Open-Meteo, Park4Night et sauvegarde locale.
+  </div>
+
+  <main class="container">
+    <section id="accueil">
+      <div class="hero">
+        <img class="hero-bg" src="https://commons.wikimedia.org/wiki/Special:FilePath/Lac_de_Guerl%C3%A9dan,_Keryhuel,_M%C3%BBr-de-Bretagne,_France-1642.jpg?width=1600" alt="Lac de Guerlédan en Bretagne">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+          <div class="hero-tags">
+            <span class="tag-pill">Départ &amp; Retour : Segré-en-Anjou Bleu</span>
+            <span class="tag-pill">Citroën Berlingo aménagé</span>
+            <span class="tag-pill">Morbihan &amp; Centre-Bretagne</span>
+            <span class="tag-pill" id="hero-duration-pill">Version 2 jours • Boucle hivernale</span>
+          </div>
+          <h1>Boucle Bretonne en Berlingo : Carnac, Guerlédan &amp; Vallée des Saints</h1>
+          <p>Carnet de route interactif conçu pour un week-end hivernal modulaire au départ de Segré-en-Anjou Bleu : mégalithes du Morbihan, allée couverte de Bod-er-Mohed, canal de Nantes à Brest, abbaye de Bon-Repos et granit de Carnoët, avec retour direct sans détour par Saint-Brieuc.</p>
+          <div class="duration-switcher-box" role="group" aria-label="Choisir le format">
+            <span class="duration-switcher-label">Choisissez votre format de week-end :</span>
+            <div class="duration-buttons">
+              <button type="button" class="duration-btn active" id="mode-btn-2" onclick="setTripDuration(2)">
+                <strong>Format 2 jours (Week-end compact)</strong>
+                <small>2 étapes • ~520 km • Carnac, Locmariaquer, Guerlédan, Bon-Repos &amp; Vallée des Saints</small>
+              </button>
+              <button type="button" class="duration-btn" id="mode-btn-3" onclick="setTripDuration(3)">
+                <strong>Format 3 jours (Rythme souple)</strong>
+                <small>3 étapes • ~560 km • Ajoute Bod-er-Mohed &amp; une nuit calme au bord du canal/lac</small>
+              </button>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <a href="#carte" class="btn btn-primary">Explorer la carte interactive</a>
+            <a href="#etapes" class="btn btn-ghost-light" id="hero-etapes-cta">Consulter les 2 étapes</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="alert-banner" id="rhythm-alert-banner">
+        <h3>🚐 Boucle recalée sans détour par Saint-Brieuc</h3>
+        <p>L'itinéraire reste centré sur le <strong>Morbihan</strong> (Carnac, Locmariaquer, Bod-er-Mohed) et le <strong>Centre-Bretagne</strong> (Canal de Nantes à Brest, Lac de Guerlédan, Abbaye de Bon-Repos, Vallée des Saints à Carnoët), puis redescend directement vers Segré-en-Anjou Bleu via Pontivy / Ploërmel / Candé.</p>
+      </div>
+
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Distance estimée</div>
+          <div class="stat-value" id="stat-distance">~520 km</div>
+          <div class="stat-note">Boucle complète aller-retour</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Durée choisie</div>
+          <div class="stat-value" id="stat-days">2 jours</div>
+          <div class="stat-note" id="stat-nights-note">1 nuit en Berlingo aménagé</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Sites majeurs</div>
+          <div class="stat-value">6 escales</div>
+          <div class="stat-note">Mégalithes, canal, lac, abbaye, granit</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Véhicule</div>
+          <div class="stat-value">Berlingo</div>
+          <div class="stat-note">Aires, campings &amp; spots réglementés</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="carte">
+      <div class="section-header">
+        <span class="section-eyebrow">Cartographie &amp; Itinéraire</span>
+        <h2 class="section-title" id="map-section-title">Carte interactive de la boucle (2 étapes)</h2>
+        <p class="section-subtitle">Cliquez sur un marqueur ou une étape pour afficher le tracé routier OSRM, vos repères GPS et la recherche Park4Night.</p>
+      </div>
+      <div class="map-wrapper">
+        <div class="map-toolbar">
+          <div class="map-stage-pills" id="map-pills"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
+            <button type="button" class="btn btn-outline btn-sm" id="locate-gps-btn">📍 Ma position GPS</button>
+            <button type="button" class="btn btn-outline btn-sm" id="toggle-pin-mode-btn">📌 Pointer un lieu</button>
+            <button type="button" class="btn btn-outline btn-sm" id="clear-custom-pins-btn">🗑️ Effacer mes points</button>
+            <button type="button" class="btn btn-outline btn-sm" id="reset-map-btn">Vue d'ensemble</button>
+          </div>
+        </div>
+        <div id="roadtrip-map"></div>
+        <div class="p4n-search-bar">
+          <div class="p4n-search-top">
+            <div class="p4n-search-title">🚐 Recherche Park4Night (étape ou position)</div>
+            <div class="p4n-controls">
+              <select id="p4n-zone-select" class="p4n-select" onchange="onPark4NightZoneChange(this.value)"></select>
+              <input type="text" id="p4n-custom-query" class="p4n-input" placeholder="Commune (ex. Carnac, Guerlédan...)" oninput="refreshPark4NightUi()">
+              <a id="p4n-open-link" href="https://park4night.com/fr" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">↗ Ouvrir Park4Night</a>
+            </div>
+          </div>
+          <div class="p4n-filter-row">
+            <div class="p4n-filter-chips">
+              <button type="button" class="p4n-chip active" data-p4n-filter="all" onclick="setPark4NightFilter('all', this)">Tous spots</button>
+              <button type="button" class="p4n-chip" data-p4n-filter="aire" onclick="setPark4NightFilter('aire', this)">Aire / Services</button>
+              <button type="button" class="p4n-chip" data-p4n-filter="nature" onclick="setPark4NightFilter('nature', this)">Calme / Nature</button>
+              <button type="button" class="p4n-chip" data-p4n-filter="city" onclick="setPark4NightFilter('city', this)">Proche visites</button>
+            </div>
+            <span id="p4n-status-text" style="font-size:0.82rem;color:var(--ink-muted);"></span>
+          </div>
+        </div>
+        <div class="map-footer-note">
+          <span id="route-mode-status">Tracé routier en préparation... • © Esri &amp; Leaflet</span>
+          <span><strong>Guidage :</strong> Google Maps &amp; Park4Night</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="etapes">
+      <div class="section-header">
+        <span class="section-eyebrow">Feuille de route jour par jour</span>
+        <h2 class="section-title" id="stages-section-title">Fiches détaillées des 2 étapes</h2>
+        <p class="section-subtitle">Dépliez chaque étape pour consulter les rubriques, le Plan B météo, la météo locale et le carnet photo.</p>
+      </div>
+      <div class="stage-controls">
+        <button type="button" class="btn btn-outline btn-sm" id="expand-all-btn">Tout déplier</button>
+        <button type="button" class="btn btn-outline btn-sm" id="collapse-all-btn">Tout replier</button>
+      </div>
+      <div id="stages-container"></div>
+    </section>
+
+    <section id="culture">
+      <div class="section-header">
+        <span class="section-eyebrow">Clés de lecture &amp; Patrimoine</span>
+        <h2 class="section-title">Guide culturel des régions traversées</h2>
+        <p class="section-subtitle">Six escales emblématiques entre mégalithes du Néolithique, allée couverte, canal, lac, abbaye cistercienne et granit sculpté.</p>
+      </div>
+      <div class="culture-grid" id="culture-grid"></div>
+    </section>
+
+    <section id="hebergements">
+      <div class="section-header">
+        <span class="section-eyebrow">Logistique &amp; Bivouac</span>
+        <h2 class="section-title">Stationnement Berlingo, aires &amp; réglementation</h2>
+      </div>
+      <div class="reg-box">
+        <h3>Règles essentielles en van / Berlingo aménagé</h3>
+        <div class="reg-grid">
+          <div class="reg-item">
+            <h4>🏖️ Littoral &amp; mégalithes</h4>
+            <p>Respectez les barrières de hauteur, les zones Natura 2000 et les arrêtés municipaux (notamment autour de Carnac et Locmariaquer en hiver).</p>
+          </div>
+          <div class="reg-item">
+            <h4>🌲 Sites naturels protégés</h4>
+            <p>Aux abords de la Vallée des Saints et des berges du lac, privilégiez les parkings/aires autorisés et évitez tout déballage hors emprise véhicule.</p>
+          </div>
+          <div class="reg-item">
+            <h4>❄️ Hiver en Berlingo</h4>
+            <p>Prévoyez isolation occultante, couchage adapté à l'humidité bretonne et aération minimale contre la condensation.</p>
+          </div>
+        </div>
+      </div>
+      <div class="van-spots-grid" id="van-spots-grid"></div>
+    </section>
+
+    <section id="budget">
+      <div class="section-header">
+        <span class="section-eyebrow">Estimation financière</span>
+        <h2 class="section-title">Calculateur de budget interactif</h2>
+      </div>
+      <div class="budget-layout">
+        <div class="budget-form-card">
+          <div class="budget-inputs-grid">
+            <div class="form-group"><label for="b-travelers">Voyageurs</label><input type="number" id="b-travelers" min="1" value="2"></div>
+            <div class="form-group"><label for="b-days">Jours</label><input type="number" id="b-days" min="1" value="2"></div>
+            <div class="form-group"><label for="b-nights">Nuits payantes</label><input type="number" id="b-nights" min="0" value="1"></div>
+            <div class="form-group"><label for="b-night-price">Prix / nuit (€)</label><input type="number" id="b-night-price" min="0" value="15"></div>
+            <div class="form-group"><label for="b-fuel">Carburant (€)</label><input type="number" id="b-fuel" min="0" value="65"></div>
+            <div class="form-group"><label for="b-tolls">Péages (€)</label><input type="number" id="b-tolls" min="0" value="0"></div>
+            <div class="form-group"><label for="b-food">Repas / jour / pers. (€)</label><input type="number" id="b-food" min="0" value="25"></div>
+            <div class="form-group"><label for="b-extras">Visites &amp; extras (€)</label><input type="number" id="b-extras" min="0" value="40"></div>
+          </div>
+        </div>
+        <div class="budget-summary-card">
+          <h3>Synthèse estimative</h3>
+          <div class="budget-total-amount" id="res-total">220 €</div>
+          <div class="budget-sub-metrics">
+            <div class="sub-metric"><span>Par personne</span><strong id="res-per-person">110 €</strong></div>
+            <div class="sub-metric"><span>Par jour / pers.</span><strong id="res-per-day-person">55 €</strong></div>
+          </div>
+          <div class="budget-breakdown">
+            <div class="breakdown-row"><span>Carburant :</span><strong id="bd-fuel">65 €</strong></div>
+            <div class="breakdown-row"><span>Péages :</span><strong id="bd-tolls">0 €</strong></div>
+            <div class="breakdown-row"><span>Nuits :</span><strong id="bd-nights">15 €</strong></div>
+            <div class="breakdown-row"><span>Alimentation :</span><strong id="bd-food">100 €</strong></div>
+            <div class="breakdown-row"><span>Extras :</span><strong id="bd-extras">40 €</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="checklist">
+      <div class="section-header">
+        <span class="section-eyebrow">Préparation avant départ</span>
+        <h2 class="section-title">Checklist Berlingo hivernal</h2>
+      </div>
+      <div class="checklist-card">
+        <div class="progress-header">
+          <span id="checklist-count">0 / 8 validés</span>
+          <button type="button" class="btn btn-outline btn-sm" id="reset-checklist-btn">Tout décocher</button>
+        </div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="checklist-progress"></div></div>
+        <div class="checklist-grid" id="checklist-grid"></div>
+      </div>
+    </section>
+
+    <section id="carnet">
+      <div class="section-header">
+        <span class="section-eyebrow">Espace personnel</span>
+        <h2 class="section-title">Carnet de bord &amp; notes</h2>
+      </div>
+      <div class="notebook-card">
+        <div class="notebook-toolbar">
+          <div class="save-status" id="save-status">● Sauvegarde locale activée</div>
+          <div style="display:flex;gap:0.5rem;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">Imprimer / PDF</button>
+            <button type="button" class="btn btn-outline btn-sm" id="clear-notes-btn">Effacer</button>
+          </div>
+        </div>
+        <div class="notebook-grid">
+          <div class="note-field"><label for="note-general">📝 Notes générales</label><textarea id="note-general"></textarea></div>
+          <div class="note-field"><label for="note-addresses">📍 Spots &amp; coordonnées</label><textarea id="note-addresses"></textarea></div>
+          <div class="note-field"><label for="note-memories">📸 Souvenirs</label><textarea id="note-memories"></textarea></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+
+  <div class="culture-modal-backdrop" id="culture-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="culture-modal-title" onclick="if(event.target===this) closeCultureModal()">
+    <div class="culture-modal">
+      <div class="culture-modal-hero">
+        <img id="culture-modal-img" src="" alt="">
+        <button type="button" class="culture-modal-close" aria-label="Fermer" onclick="closeCultureModal()">✕</button>
+      </div>
+      <div class="culture-modal-body">
+        <div class="culture-modal-meta" id="culture-modal-meta"></div>
+        <h3 id="culture-modal-title" style="font-size:1.55rem;margin-bottom:0.5rem;"></h3>
+        <p id="culture-modal-lead" style="color:var(--ink-muted);font-size:0.96rem;"></p>
+        <div class="culture-modal-grid">
+          <div class="culture-modal-box">
+            <h4>Histoire &amp; chronologie</h4>
+            <p id="culture-modal-history"></p>
+          </div>
+          <div class="culture-modal-box">
+            <h4>À repérer sur place</h4>
+            <ul id="culture-modal-points"></ul>
+          </div>
+          <div class="culture-modal-box">
+            <h4>Pratique &amp; Berlingo</h4>
+            <p id="culture-modal-practical"></p>
+          </div>
+        </div>
+        <div class="culture-modal-sections">
+          <div class="culture-modal-wide">
+            <h4>Architecture, matériaux &amp; décryptage</h4>
+            <p id="culture-modal-architecture"></p>
+          </div>
+          <div class="culture-modal-wide">
+            <h4>Anecdotes, mythes &amp; repères de terrain</h4>
+            <ul id="culture-modal-anecdotes" style="padding-left:1.15rem;font-size:0.89rem;line-height:1.55;"></ul>
+            <div class="culture-modal-chips" id="culture-modal-keywords"></div>
+          </div>
+          <div class="culture-modal-quote" id="culture-modal-quote"></div>
+        </div>
+        <div class="culture-modal-actions">
+          <a id="culture-modal-gmaps" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">📍 Ouvrir dans Google Maps</a>
+          <a id="culture-modal-p4n" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">🚐 Chercher sur Park4Night</a>
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeCultureModal()">Fermer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p><strong>Roadtrip Bretagne Berlingo (V4.5)</strong> • Fichier autonome transférable</p>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+    function fallbackPhotoDataUri(accent) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#243E36"/><stop offset="100%" stop-color="${accent || '#C2593F'}"/></linearGradient></defs><rect width="800" height="500" fill="url(#g)"/><circle cx="660" cy="110" r="55" fill="#FAF8F5" opacity="0.16"/><path d="M0 390 Q210 320 420 380 T800 350 L800 500 L0 500 Z" fill="#172923" opacity="0.65"/></svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    const PHOTOS = {
+      carnac: 'https://commons.wikimedia.org/wiki/Special:FilePath/Alignements_de_Carnac,_Morbihan_(France).jpg?width=1200',
+      locmariaquer: 'https://commons.wikimedia.org/wiki/Special:FilePath/Locmariaquer-table-des-marchands.jpg?width=1200',
+      bodErMohed: 'https://commons.wikimedia.org/wiki/Special:FilePath/Locmariaquer_Table_des_Marchand_dalle_plafond.jpg?width=1200',
+      canal: 'https://commons.wikimedia.org/wiki/Special:FilePath/Canal_Nantes_Brest_001.jpg?width=1200',
+      guerledan: 'https://commons.wikimedia.org/wiki/Special:FilePath/Lac_de_Guerl%C3%A9dan,_Keryhuel,_M%C3%BBr-de-Bretagne,_France-1642.jpg?width=1200',
+      bonRepos: 'https://commons.wikimedia.org/wiki/Special:FilePath/Abbaye_de_Bon-repos_en_hiver.jpg?width=1200',
+      valleeSaints: 'https://commons.wikimedia.org/wiki/Special:FilePath/079_Vall%C3%A9e_des_Saints.jpg?width=1200',
+      valleeManoir: 'https://commons.wikimedia.org/wiki/Special:FilePath/Carno%C3%ABt_-_Vall%C3%A9e_des_Saints_-_Entr%C3%A9e_du_parking_et_manoir.jpeg?width=1200'
+    };
+
+    const SEGRE_COORDS = [47.6889, -0.8736];
+
+    const BASE_STAGES_2 = [
+      {
+        id: 1,
+        day: "Jour 1",
+        title: "Segré-en-Anjou Bleu → Carnac, Locmariaquer & Guerlédan",
+        location: "Anjou → Morbihan → Centre-Bretagne",
+        p4nQuery: "Guerledan Mur-de-Bretagne",
+        p4nSuggestions: [
+          { name: "Aire / stationnement Guerlédan", type: "aire", detail: "Accès pratique aux rives du lac et au canal." },
+          { name: "Abords boisés de Mûr-de-Bretagne", type: "nature", detail: "Calme hivernal hors zones protégées." },
+          { name: "Halte journée Carnac / Locmariaquer", type: "city", detail: "Parkings dédiés à vérifier selon saison." }
+        ],
+        coords: [48.2015, -3.0156],
+        gmapsDest: "Lac de Guerledan, France",
+        distance: "~285 km (estimatif)",
+        duration: "~3 h 45 hors arrêts",
+        routeVariants: [
+          {
+            key: "loop",
+            waypoints: [SEGRE_COORDS, [47.5844, -3.0778], [47.5689, -2.9453], [48.0672, -2.9636], [48.2015, -3.0156]]
+          }
+        ],
+        image: PHOTOS.carnac,
+        imagePlace: "Alignements de Carnac, France",
+        summary: "Montée vers le Morbihan pour les alignements de Carnac et Locmariaquer, puis remontée intérieure vers le canal de Nantes à Brest et le lac de Guerlédan.",
+        vanNight: "Aire ou emplacement autorisé autour de Guerlédan / Mûr-de-Bretagne (vérifier les arrêtés locaux en hiver).",
+        history: { region: "Mégalithes néolithiques du Golfe du Morbihan puis hydraulique intérieure du Blavet.", monuments: "Alignements du Ménec/Kermario, Table des Marchands, barrage et lac de Guerlédan." },
+        visit: { tips: "Privilégier la lumière rasante du matin à Carnac et la promenade sur les rives de Guerlédan." },
+        hiking: { name: "Sentier côtier & rives du lac", distance: "5 à 8 km", difficulty: "Facile à modéré" },
+        planB: { indoor: "Maison des mégalithes / centres d'interprétation et crêperie abritée.", hike: "Courte boucle sur chemin stabilisé." },
+        dossier: {
+          era: "Néolithique (~4500–2500 av. J.-C.) → XXe siècle hydroélectrique",
+          narrative: "Le passage du Golfe du Morbihan vers le Centre-Bretagne raconte deux grandes révolutions techniques : d'abord la maîtrise monumentale du granit par les sociétés agro-pastorales néolithiques (alignements, tertres et dolmens à couloir), puis la domestication des rivières intérieures au XIXe et XXe siècles avec le canal de Nantes à Brest et le barrage de Guerlédan.",
+          stops: [
+            { name: "Carnac (Ménec / Kermario)", note: "Architecture funéraire et symbolique sur plusieurs kilomètres ; les pierres dressées ne forment pas un « temple » unique mais des ensembles échelonnés dans le temps." },
+            { name: "Locmariaquer", note: "Carrefour maritime majeur dès le Ve millénaire : la Table des Marchands réutilise une dalle gravée d'une hache-charrue et de motifs cornus." },
+            { name: "Guerlédan", note: "Vallée du Blavet ennoyée en 1930 par le barrage hydroélectrique (60 m de haut), devenue un repère paysager et sportif." }
+          ],
+          reading: "À observer sur place : la différence entre les blocs bruts de schiste/granit, les traces d'extraction anciennes et la topographie de vallée encaissée.",
+          quote: "« Ici, la pierre précède l'écriture et l'eau redessine la carte. »"
+        },
+        photos: [
+          { title: "Alignements de Carnac", desc: "Rangées de menhirs dans la lumière hivernale.", url: PHOTOS.carnac, place: "Alignements de Carnac, France", coords: [47.5844, -3.0778] },
+          { title: "Table des Marchands", desc: "Site néolithique de Locmariaquer.", url: PHOTOS.locmariaquer, place: "Locmariaquer, France", coords: [47.5689, -2.9453] },
+          { title: "Lac de Guerlédan", desc: "Grand plan d'eau du Centre-Bretagne.", url: PHOTOS.guerledan, place: "Lac de Guerledan, France", coords: [48.2015, -3.0156] }
+        ]
+      },
+      {
+        id: 2,
+        day: "Jour 2",
+        title: "Guerlédan → Abbaye de Bon-Repos → Vallée des Saints → Segré",
+        location: "Centre-Bretagne → Carnoët → Retour direct Anjou",
+        p4nQuery: "Carnoet Vallee des Saints",
+        p4nSuggestions: [
+          { name: "Parking / aire Vallée des Saints", type: "nature", detail: "Accès journée aux sculptures ; nuit selon réglementation locale." },
+          { name: "Halte Canal / Bon-Repos", type: "aire", detail: "Pause café et balade le long du Blavet." },
+          { name: "Axe retour Pontivy / Ploërmel", type: "city", detail: "Ravitaillement carburant avant Candé et Segré." }
+        ],
+        coords: SEGRE_COORDS,
+        gmapsDest: "Segre-en-Anjou Bleu, France",
+        distance: "~235 km (estimatif)",
+        duration: "~3 h 15 hors arrêts",
+        routeVariants: [
+          {
+            key: "loop",
+            waypoints: [[48.2015, -3.0156], [48.3031, -3.1286], [48.3686, -3.5561], [47.9044, -2.3983], SEGRE_COORDS]
+          }
+        ],
+        image: PHOTOS.bonRepos,
+        imagePlace: "Abbaye de Bon-Repos, Saint-Gelven, France",
+        summary: "Visite hivernale de l'abbaye de Bon-Repos et de la Vallée des Saints à Carnoët, puis retour direct vers Segré-en-Anjou Bleu.",
+        vanNight: "Retour à domicile à Segré-en-Anjou Bleu.",
+        history: { region: "Abbaye cistercienne du XIIe siècle et projet monumental contemporain de la Vallée des Saints.", monuments: "Abbaye Notre-Dame de Bon-Repos, statues géantes en granit de Carnoët." },
+        visit: { tips: "Prévoir des chaussures montantes pour les sentiers de la Vallée des Saints." },
+        hiking: { name: "Boucle des sculptures de Carnoët", distance: "3 à 5 km", difficulty: "Facile" },
+        planB: { indoor: "Visite abritée de l'abbaye (selon ouverture hivernale) et retour anticipé par RN164/N24.", hike: "Aller-retour court depuis l'entrée principale." },
+        dossier: {
+          era: "XIIe siècle cistercien → Création monumentale contemporaine",
+          narrative: "Cette seconde moitié met en miroir deux spiritualités du territoire : l'ascèse cistercienne de Bon-Repos, fondée en 1184 au cœur des landes et du canal, puis la Vallée des Saints à Carnoët, initiée en 2009 pour perpétuer la statuaire monumentale en granit breton et ancrer les saints fondateurs dans le paysage.",
+          stops: [
+            { name: "Abbaye de Bon-Repos", note: "Restaurée sur plusieurs décennies ; témoigne de l'économie monastique (forges, forêts, moulins) et des mutations architecturales jusqu'au XVIIIe siècle." },
+            { name: "Vallée des Saints", note: "Ateliers de sculpteurs en plein air : chaque œuvre associe un saint (souvent semi-légendaire ou insulaire) à un bloc de granit issu de carrières bretonnes." },
+            { name: "Retour vers l'Anjou", note: "Transition géologique douce du massif armoricain vers les marches angevines de Segré." }
+          ],
+          reading: "À observer sur place : les reprises de maçonnerie à Bon-Repos et la diversité des tailles (ciselage fin vs épannelage brut) sur les statues.",
+          quote: "« Une abbaye en ruine relevée, une colline de saints en devenir : la mémoire bretonne reste un chantier. »"
+        },
+        photos: [
+          { title: "Abbaye de Bon-Repos en hiver", desc: "Silhouettes de pierre au bord du Blavet.", url: PHOTOS.bonRepos, place: "Abbaye de Bon-Repos, France", coords: [48.3031, -3.1286] },
+          { title: "Vallée des Saints", desc: "Blocs et sculptures en granit à Carnoët.", url: PHOTOS.valleeSaints, place: "Vallee des Saints, Carnoet, France", coords: [48.3686, -3.5561] },
+          { title: "Canal de Nantes à Brest", desc: "Chemin de halage et voies d'eau.", url: PHOTOS.canal, place: "Canal de Nantes a Brest, France", coords: [48.0672, -2.9636] }
+        ]
+      }
+    ];
+
+    function buildStages3() {
+      const s1 = JSON.parse(JSON.stringify(BASE_STAGES_2[0]));
+      s1.id = 1;
+      s1.day = 'Jour 1';
+      s1.title = 'Segré → Carnac, Locmariaquer & Bod-er-Mohed';
+      s1.coords = [47.575, -2.95];
+      s1.distance = '~185 km';
+      s1.duration = '~2 h 30';
+      s1.p4nQuery = 'Carnac Locmariaquer';
+      s1.image = PHOTOS.locmariaquer;
+      s1.imagePlace = 'Locmariaquer, France';
+      s1.summary = 'Montée vers les alignements de Carnac, la Table des Marchands de Locmariaquer et l’allée couverte de Bod-er-Mohed.';
+      s1.routeVariants = [{ key: 's1', waypoints: [SEGRE_COORDS, [47.5844, -3.0778], [47.575, -2.95]] }];
+      s1.photos = [
+        { title: 'Alignements de Carnac', desc: 'Menhirs du Morbihan.', url: PHOTOS.carnac, place: 'Alignements de Carnac, France', coords: [47.5844, -3.0778] },
+        { title: 'Locmariaquer', desc: 'Table des Marchands.', url: PHOTOS.locmariaquer, place: 'Locmariaquer, France', coords: [47.5689, -2.9453] },
+        { title: 'Bod-er-Mohed', desc: 'Allée couverte & patrimoine.', url: PHOTOS.bodErMohed, place: 'Locmariaquer, France', coords: [47.575, -2.95] }
+      ];
+
+      const s2 = JSON.parse(JSON.stringify(BASE_STAGES_2[0]));
+      s2.id = 2;
+      s2.day = 'Jour 2';
+      s2.title = 'Locmariaquer → Canal de Nantes à Brest & Lac de Guerlédan';
+      s2.coords = [48.2015, -3.0156];
+      s2.distance = '~125 km';
+      s2.duration = '~2 h 00';
+      s2.p4nQuery = 'Guerledan Mur-de-Bretagne';
+      s2.image = PHOTOS.guerledan;
+      s2.imagePlace = 'Lac de Guerledan, France';
+      s2.summary = 'Remontée calme par le canal de Nantes à Brest et installation au bord du lac de Guerlédan.';
+      s2.routeVariants = [{ key: 's2', waypoints: [[47.575, -2.95], [48.0672, -2.9636], [48.2015, -3.0156]] }];
+      s2.photos = [
+        { title: 'Canal de Nantes à Brest', desc: 'Halage et écluses.', url: PHOTOS.canal, place: 'Canal de Nantes a Brest, France', coords: [48.0672, -2.9636] },
+        { title: 'Lac de Guerlédan', desc: 'Rives et forêts du Centre-Bretagne.', url: PHOTOS.guerledan, place: 'Lac de Guerledan, France', coords: [48.2015, -3.0156] }
+      ];
+
+      const s3 = JSON.parse(JSON.stringify(BASE_STAGES_2[1]));
+      s3.id = 3;
+      s3.day = 'Jour 3';
+      s3.title = 'Guerlédan → Bon-Repos → Vallée des Saints → Segré';
+      s3.coords = [48.3686, -3.5561];
+      s3.routeVariants = [{ key: 's3', waypoints: [[48.2015, -3.0156], [48.3031, -3.1286], [48.3686, -3.5561], [47.9044, -2.3983], SEGRE_COORDS] }];
+
+      s1.dossier = {
+        era: "Néolithique armoricain (Ve–IIIe millénaires av. J.-C.)",
+        narrative: "En scindant le littoral du Centre-Bretagne, le Jour 1 prend le temps de lire le paysage mégalithique : la circulation des haches polies alpines et pyrénéennes, l'organisation des tertres monumentaux et la mémoire funéraire du Golfe du Morbihan.",
+        stops: [
+          { name: "Alignements de Carnac", note: "Comprendre la chronologie longue : plusieurs phases d'érection et de réaménagement, loin de l'image figée d'un calendrier unique." },
+          { name: "Table des Marchands & Locmariaquer", note: "Site clé pour l'art mégalithique gravé et les réseaux d'échange atlantiques." },
+          { name: "Bod-er-Mohed", note: "Pause patrimoniale plus discrète pour observer l'assemblage des dalles et l'insertion dans le parcellaire." }
+        ],
+        reading: "Repère utile : comparer l'orientation des tables de couverture et l'exposition au vent dominant.",
+        quote: "« Ralentir sur le littoral, c'est lire la géographie avant l'anecdote. »"
+      };
+      s2.dossier = {
+        era: "XIXe–XXe siècles : ingénierie fluviale & hydroélectricité",
+        narrative: "Le Jour 2 suit la logique de l'eau : d'un côté le canal de Nantes à Brest, pensé sous l'Empire et la Restauration pour relier l'intérieur aux ports ; de l'autre le lac de Guerlédan, symbole de la fée électricité en Bretagne.",
+        stops: [
+          { name: "Canal de Nantes à Brest", note: "Écluses, maisons éclusières et chemins de halage qui structuraient autrefois le transport de pondéreux." },
+          { name: "Lac de Guerlédan", note: "Observer les lignes de rivage et les anciens ouvrages liés à la retenue." }
+        ],
+        reading: "Repère utile : la différence d'échelle entre l'ouvrage fluvial à taille humaine et le verrou hydroélectrique.",
+        quote: "« Le canal relie les bourgs ; le lac rappelle la puissance du dénivelé. »"
+      };
+      return [s1, s2, s3];
+    }
+
+    const CULTURE_ITEMS = [
+      {
+        country: "Morbihan • Littoral", period: "Ve–IIIe millénaire av. J.-C.", title: "Alignements de Carnac", place: "Alignements de Carnac, France", p4n: "Carnac",
+        image: PHOTOS.carnac, desc: "Vaste ensemble mégalithique en rangées de menhirs, particulièrement graphique en hiver.", highlights: "Ménec, Kermario et Kerlescan.",
+        history: "Érigés sur plusieurs phases du Néolithique, ces ensembles ne constituent pas un monument unique mais des architectures rituelles et territoriales échelonnées sur des siècles.",
+        points: ["Le quadrilatère du Ménec et son hémicycle", "Les 10 files de Kermario et la perspective de Kerlescan", "Le jeu d'ombres rasantes en fin d'après-midi"],
+        practical: "En hiver, l'accès libre aux abords est plus calme ; respectez strictement les zones balisées et les barrières de hauteur. Prévoyez un stationnement en retrait des zones sensibles.",
+        architecture: "Blocs de granite local souvent dressés sans mortier, organisés en files parallèles ou hémicycles. La lecture du site repose autant sur l'alignement topographique que sur les anciennes limites agraires.",
+        anecdotes: [
+          "L'idée d'un « calendrier astronomique unique » est aujourd'hui nuancée par les archéologues au profit d'usages multiples et évolutifs.",
+          "La légende de saint Cornély (protecteur des bêtes à cornes) a longtemps assuré la survie symbolique des pierres face aux destructions."
+        ],
+        keywords: ["Granite armoricain", "Ménec", "Kermario", "Lumière rasante", "Natura 2000"],
+        quote: "« Les alignements ne figent pas un seul instant : ils superposent des générations de gestes. »"
+      },
+      {
+        country: "Morbihan • Presqu'île", period: "Néolithique moyen", title: "Locmariaquer & mégalithes", place: "Locmariaquer, France", p4n: "Locmariaquer",
+        image: PHOTOS.locmariaquer, desc: "Table des Marchands, tumulus et grand menhir brisé à l'entrée du golfe.", highlights: "Gravures néolithiques et pointe de Kerpenhir.",
+        history: "Pôle majeur de la façade atlantique dès le Ve millénaire, illustrant le réemploi de dalles gravées et la circulation de biens de prestige.",
+        points: ["La dalle de couverture gravée de la Table des Marchands", "Le Grand Menhir brisé (près de 20 m à l'origine)", "La vue sur l'entrée du Golfe du Morbihan"],
+        practical: "Combinez facilement avec la pointe de Kerpenhir pour une courte marche venteuse. Vent fort fréquent sur la presqu'île en hiver.",
+        architecture: "Cairn monumental en pierres sèches recouvert d'une dalle de couverture massive ornée de gravures en relief et en creux (haches, crosses, motifs courbes).",
+        anecdotes: [
+          "Les motifs gravés sur la table répondent à d'autres fragments retrouvés sur des sites voisins du Golfe du Morbihan, preuve d'un démantèlement et d'un réemploi rituel.",
+          "Le Grand Menhir brisé, abattu avant l'époque historique, illustre la démesure technique des bâtisseurs néolithiques."
+        ],
+        keywords: ["Art mégalithique", "Réemploi", "Golfe du Morbihan", "Cairn"],
+        quote: "« À Locmariaquer, la pierre recyclée raconte les alliances et les ruptures du Néolithique. »"
+      },
+      {
+        country: "Morbihan • Patrimoine", period: "Néolithique / Patrimoine local", title: "Allée couverte de Bod-er-Mohed", place: "Locmariaquer, France", p4n: "Morbihan",
+        image: PHOTOS.bodErMohed, desc: "Repère patrimonial discret à intégrer sur la liaison vers l'intérieur.", highlights: "Architecture de pierre et ambiance hors des foules.",
+        history: "Moins médiatisée que les grands ensembles côtiers, cette halte rappelle la densité des architectures de pierre dans le paysage morbihannais.",
+        points: ["Proportions des orthostates et tables", "Insertion dans le parcellaire bocager", "Lecture des traces d'érosion et de lichens"],
+        practical: "Idéal en transition vers le nord ; vérifiez l'accessibilité exacte et le stationnement avant l'arrêt. Évitez les manœuvres sur terrains détrempés.",
+        architecture: "Ouvrage de dalles et murets bas qui traduit la densité du bâti ancien hors des circuits touristiques saturés.",
+        anecdotes: [
+          "Les sites secondaires sont souvent les plus révélateurs de la vie quotidienne : ils montrent comment la pierre structurait les chemins et les parcelles.",
+          "La mousse et les lichens d'hiver accentuent les micro-reliefs invisibles en plein été."
+        ],
+        keywords: ["Patrimoine discret", "Transition", "Lecture de paysage"],
+        quote: "« Les haltes modestes donnent souvent la mesure la plus juste d'un territoire. »"
+      },
+      {
+        country: "Centre-Bretagne • Eau", period: "XIXe–XXe siècles", title: "Canal de Nantes à Brest & Guerlédan", place: "Lac de Guerledan, France", p4n: "Guerledan Mur-de-Bretagne",
+        image: PHOTOS.guerledan, desc: "Axe fluvial historique et grand lac artificiel entouré de forêts.", highlights: "Halage, écluses et belvédères.",
+        history: "Le canal structurait les liaisons intérieures ; en 1930, le barrage de Guerlédan (60 m) a noyé la vallée du Blavet pour produire de l'hydroélectricité.",
+        points: ["Les points de vue sur la retenue et les forêts", "Les maisons éclusières et chemins de halage", "Les traces des assecs historiques du lac"],
+        practical: "Très bon secteur pour poser le Berlingo sur une aire ou un emplacement autorisé à proximité. Sentiers forestiers et belvédères faciles d'accès.",
+        architecture: "Ouvrage poids-voûte en béton de 60 m de haut combiné à un réseau d'écluses, de biefs et de maisons éclusières sur le canal de Nantes à Brest.",
+        anecdotes: [
+          "Lors des grands assecs historiques (1985, 2015), l'ancien fond de vallée, les ruines et les tracés de route réapparaissent brièvement.",
+          "L'aménagement hydroélectrique a transformé un couloir de navigation intérieure en grand pôle de loisirs."
+        ],
+        keywords: ["Barrage 1930", "Blavet", "Halage", "Hydroélectricité"],
+        quote: "« Sous le miroir du lac dort une vallée entière, toujours lisible dans les courbes du relief. »"
+      },
+      {
+        country: "Centre-Bretagne • Histoire", period: "Fondation 1184", title: "Abbaye de Bon-Repos", place: "Abbaye de Bon-Repos, France", p4n: "Saint-Gelven Bon-Repos",
+        image: PHOTOS.bonRepos, desc: "Ancienne abbaye cistercienne en bordure du canal et du Blavet.", highlights: "Cloître, nef et marché dominical (selon saison).",
+        history: "Fondée par des moines cisterciens au cœur des landes, l'abbaye a connu reconstructions, déclin puis un long chantier de sauvegarde.",
+        points: ["Contraste entre pierre calcaire/granit et végétation", "Proximité immédiate du canal et du Blavet", "Lecture des volumes monastiques"],
+        practical: "Vérifiez les horaires hivernaux des visites intérieures ; les extérieurs restent un beau repère de pause. Bon point d'ancrage avant Carnoët.",
+        architecture: "Plan cistercien dépouillé à l'origine, marqué par des reprises de maçonnerie des XVIIe et XVIIIe siècles et un dialogue constant avec l'eau.",
+        anecdotes: [
+          "Fondée en 1184, l'abbaye s'appuyait sur un domaine rural complet (forges, étangs, bois) pour assurer son autonomie.",
+          "Sa restauration progressive illustre le travail de bénévoles et d'associations sur le patrimoine rural."
+        ],
+        keywords: ["Cisterciens", "1184", "Patrimoine vivant", "Canal"],
+        quote: "« L'austérité cistercienne trouve ici un écho naturel dans le silence des landes. »"
+      },
+      {
+        country: "Kreiz Breizh • Sculpture", period: "Depuis 2009", title: "Vallée des Saints (Carnoët)", place: "Vallee des Saints, Carnoet, France", p4n: "Carnoet Vallee des Saints",
+        image: PHOTOS.valleeManoir, desc: "Colline sculptée de statues monumentales en granit breton.", highlights: "Panorama sur les landes et ateliers de tailleurs de pierre.",
+        history: "Projet collectif contemporain visant à dresser un millier de statues monumentales dédiées aux saints fondateurs de Bretagne.",
+        points: ["Évolution des styles selon les sculpteurs", "Provenance des blocs de granit armoricain", "Point de vue panoramique au sommet de la butte"],
+        practical: "Prévoyez des chaussures adaptées à la boue hivernale et respectez les consignes de stationnement. Lumière rasante idéale en fin de matinée.",
+        architecture: "Sculptures monumentales en granit (3 à 5 m de haut) implantées en cercle et en spirale sur une butte dominant le Kreiz Breizh.",
+        anecdotes: [
+          "Le projet s'inspire des grands ensembles sculptés de plein air et du statut de « passeur de mémoire » des tailleurs de pierre.",
+          "Chaque statue est financée par un parrainage ou un mécénat, ancrant l'œuvre dans la société contemporaine."
+        ],
+        keywords: ["Kreiz Breizh", "Granit", "Statuaire", "Mécénat"],
+        quote: "« Ici, la mythologie bretonne n'est pas archivée : elle se retaille au ciseau. »"
+      }
+    ];
+
+    const VAN_SPOTS = [
+      { stage: "Étape 1 • Guerlédan", title: "Rives du lac & Mûr-de-Bretagne", options: "Aires et parkings communaux autour du lac (vérifier hauteur et stationnement hivernal).", services: ["Calme", "Accès sentiers"], pricing: "Variable / à vérifier", gmapsQuery: "Aire camping car Guerledan" },
+      { stage: "Étape 2 • Carnoët / Retour", title: "Abords Bon-Repos & axes retour", options: "Pauses diurnes près de l'abbaye et de la Vallée des Saints, retour direct vers Segré.", services: ["Pauses route", "Ravitaillement"], pricing: "Selon commune", gmapsQuery: "Carnoet Vallee des Saints" }
+    ];
+
+    const CHECKLIST_ITEMS = [
+      "Carte grise, assurance & permis", "Couchage & isolation hivernale Berlingo",
+      "Lampe frontale & chaussures crantées", "Eau propre & réchaud/gaz",
+      "Batterie auxiliaire / power station", "Vêtements coupe-vent & pluie",
+      "Cartes hors ligne téléchargées", "Trousse de secours & gilet"
+    ];
+
+    let currentDuration = 2;
+    let STAGES = JSON.parse(JSON.stringify(BASE_STAGES_2));
+    let currentPark4NightFilter = 'all';
+    let map = null;
+    let routeLayer = null;
+    let markersLayer = null;
+    let customMarkersLayer = null;
+    let customPins = [];
+    let pinMode = false;
+
+    function getPark4NightUrl(q) {
+      return q ? `https://park4night.com/fr/search?q=${encodeURIComponent(q)}` : 'https://park4night.com/fr';
+    }
+
+    function attachImageFallback(img, accent) {
+      img.addEventListener('error', () => {
+        if (!img.dataset.fbApplied) {
+          img.dataset.fbApplied = '1';
+          img.src = fallbackPhotoDataUri(accent || '#C2593F');
+        }
+      }, { once: true });
+    }
+
+    function renderStages() {
+      const container = document.getElementById('stages-container');
+      container.innerHTML = '';
+      STAGES.forEach((st, idx) => {
+        const card = document.createElement('article');
+        card.className = 'stage-card' + (idx === 0 ? ' open' : '');
+        card.id = `stage-card-${st.id}`;
+        const gmapsLoc = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(st.imagePlace || st.gmapsDest)}`;
+        const p4nUrl = getPark4NightUrl(st.p4nQuery);
+        card.innerHTML = `
+          <div class="stage-header" onclick="toggleStage(${st.id})">
+            <a class="stage-thumb-link" href="${gmapsLoc}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">
+              <img class="stage-thumb" src="${st.image}" alt="${st.title}" loading="lazy">
+              <span class="photo-loc-badge">📍 Localiser</span>
+            </a>
+            <div>
+              <div class="stage-meta-top">
+                <span class="day-badge">${st.day}</span>
+                <span class="drive-stats">${st.distance} • ${st.duration}</span>
+              </div>
+              <h3 class="stage-title">${st.title}</h3>
+              <p class="stage-summary-short">${st.summary}</p>
+            </div>
+            <div class="stage-toggle-btn">▼</div>
+          </div>
+          <div class="stage-body">
+            <div class="stage-action-bar">
+              <button type="button" class="btn btn-outline btn-sm" onclick="focusStageOnMap(${st.id}, true)">🗺️ Tracer sur la carte</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="toggleStageP4N(${st.id})">🚐 Park4Night étape</button>
+              <a href="${p4nUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">↗ Ouvrir Park4Night</a>
+              <button type="button" class="btn btn-outline btn-sm" onclick="togglePlanB(${st.id})">🌦️ Plan B météo</button>
+              <div class="weather-box" id="weather-stage-${st.id}">🌤️ Météo : chargement...</div>
+            </div>
+            <div class="p4n-stage-panel" id="p4n-stage-panel-${st.id}"></div>
+            <div class="plan-b-panel" id="plan-b-panel-${st.id}">
+              <p><strong>Repli :</strong> ${st.planB.indoor}</p>
+              <p style="margin-top:0.35rem;"><strong>Rando :</strong> ${st.planB.hike}</p>
+            </div>
+            <div class="rubrique-grid" style="background:var(--white);border:1px solid var(--sand);border-radius:var(--radius-md);padding:1.15rem;">
+              <div class="info-block"><h4>Nuit Berlingo</h4><p>${st.vanNight}</p></div>
+              <div class="info-block"><h4>Histoire &amp; sites</h4><p>${st.history.region} ${st.history.monuments}</p></div>
+              <div class="info-block"><h4>Randonnée</h4><p>${st.hiking.name} (${st.hiking.distance}, ${st.hiking.difficulty})</p></div>
+              <div class="info-block"><h4>Conseil hivernal</h4><p>${st.visit.tips}</p></div>
+            </div>
+            ${st.dossier ? `
+            <div class="stage-dossier">
+              <div class="stage-dossier-header">
+                <div class="stage-dossier-title">📜 Repères historiques &amp; clés culturelles</div>
+                <div class="stage-dossier-tag">${st.dossier.era}</div>
+              </div>
+              <div class="dossier-grid">
+                <div class="dossier-block">
+                  <h5>Contexte &amp; fil conducteur</h5>
+                  <p>${st.dossier.narrative}</p>
+                </div>
+                <div class="dossier-block">
+                  <h5>À décrypter sur l'étape</h5>
+                  <ul class="dossier-list">
+                    ${st.dossier.stops.map(sp => `<li><strong>${sp.name} :</strong> ${sp.note}</li>`).join('')}
+                  </ul>
+                </div>
+                <div class="dossier-block">
+                  <h5>Lecture de terrain</h5>
+                  <p>${st.dossier.reading}</p>
+                </div>
+              </div>
+              <div class="dossier-quote">${st.dossier.quote}</div>
+            </div>` : ''}
+            <div class="photo-logbook">
+              <div class="photo-logbook-header"><div class="photo-logbook-title">📷 Carnet photo (${st.day})</div></div>
+              <div class="photo-strip">
+                ${st.photos.map(ph => {
+                  const u = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ph.place)}`;
+                  return `<figure class="photo-polaroid">
+                    <a href="${u}" target="_blank" rel="noopener noreferrer" class="photo-click-link">
+                      <img src="${ph.url}" alt="${ph.title}" loading="lazy">
+                      <span class="photo-loc-overlay">📍 Carte</span>
+                    </a>
+                    <figcaption>
+                      <div class="photo-spot-name">${ph.title}</div>
+                      <div class="photo-spot-desc">${ph.desc}</div>
+                      <div class="photo-spot-meta">
+                        <a href="${u}" target="_blank" rel="noopener noreferrer" class="photo-gmaps-link">📍 ${ph.place}</a>
+                        <span class="photo-coords">GPS : ${ph.coords[0].toFixed(4)}, ${ph.coords[1].toFixed(4)}</span>
+                      </div>
+                    </figcaption>
+                  </figure>`;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+        renderStageP4N(st);
+        loadWeather(st);
+      });
+      document.querySelectorAll('#stages-container img').forEach((img, i) => attachImageFallback(img, i % 2 ? '#35584D' : '#C2593F'));
+    }
+
+    function openCultureModal(index) {
+      const item = CULTURE_ITEMS[index];
+      if (!item) return;
+      const backdrop = document.getElementById('culture-modal-backdrop');
+      const img = document.getElementById('culture-modal-img');
+      img.dataset.fbApplied = '';
+      img.src = item.image;
+      img.alt = item.title;
+      attachImageFallback(img, index % 2 ? '#C2593F' : '#35584D');
+      document.getElementById('culture-modal-meta').innerHTML = `
+        <span class="culture-modal-pill">${item.country}</span>
+        <span class="culture-modal-pill">${item.period || 'Patrimoine'}</span>
+      `;
+      document.getElementById('culture-modal-title').textContent = item.title;
+      document.getElementById('culture-modal-lead').textContent = item.desc;
+      document.getElementById('culture-modal-history').textContent = item.history || '';
+      document.getElementById('culture-modal-points').innerHTML = (item.points || []).map(p => `<li>${p}</li>`).join('');
+      document.getElementById('culture-modal-practical').textContent = item.practical || '';
+      document.getElementById('culture-modal-architecture').textContent = item.architecture || '';
+      document.getElementById('culture-modal-anecdotes').innerHTML = (item.anecdotes || []).map(a => `<li>${a}</li>`).join('');
+      document.getElementById('culture-modal-keywords').innerHTML = (item.keywords || []).map(k => `<span class="culture-modal-chip">${k}</span>`).join('');
+      const qEl = document.getElementById('culture-modal-quote');
+      qEl.textContent = item.quote || '';
+      qEl.style.display = item.quote ? 'block' : 'none';
+      document.getElementById('culture-modal-gmaps').href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.place)}`;
+      document.getElementById('culture-modal-p4n').href = getPark4NightUrl(item.p4n || item.place);
+      backdrop.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeCultureModal() {
+      document.getElementById('culture-modal-backdrop')?.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeCultureModal();
+    });
+
+    function renderCulture() {
+      const grid = document.getElementById('culture-grid');
+      grid.innerHTML = '';
+      CULTURE_ITEMS.forEach((item, i) => {
+        const u = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.place)}`;
+        const el = document.createElement('article');
+        el.className = 'culture-card';
+        el.onclick = () => openCultureModal(i);
+        el.innerHTML = `
+          <a href="${u}" target="_blank" rel="noopener noreferrer" class="culture-img-link" onclick="event.stopPropagation()">
+            <img src="${item.image}" alt="${item.title}" loading="lazy">
+            <span class="photo-loc-overlay">📍 Localiser</span>
+          </a>
+          <div class="culture-card-body">
+            <div class="culture-country">${item.country}</div>
+            <h3>${item.title}</h3>
+            <p>${item.desc}</p>
+            <div class="culture-highlights">À ne pas manquer : ${item.highlights}</div>
+            <div class="culture-cta-row"><span>Voir la fiche complète</span><span>↗</span></div>
+          </div>
+        `;
+        grid.appendChild(el);
+      });
+      document.querySelectorAll('#culture-grid img').forEach((img, i) => attachImageFallback(img, i % 2 ? '#C2593F' : '#35584D'));
+    }
+
+    function renderVanSpots() {
+      const grid = document.getElementById('van-spots-grid');
+      grid.innerHTML = VAN_SPOTS.map(s => `
+        <article class="van-card">
+          <div class="van-card-header">
+            <div><span class="section-eyebrow">${s.stage}</span><h3>${s.title}</h3></div>
+            <span class="verify-tag">À vérifier</span>
+          </div>
+          <p style="font-size:0.9rem;">${s.options}</p>
+          <div class="van-services">${s.services.map(x => `<span class="service-chip">${x}</span>`).join('')}</div>
+          <p style="font-size:0.82rem;color:var(--ink-muted);">${s.pricing}</p>
+          <div class="van-links">
+            <a href="${getPark4NightUrl(s.gmapsQuery)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">🚐 Park4Night</a>
+            <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.gmapsQuery)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">📍 Google Maps</a>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function toggleStage(id) { document.getElementById(`stage-card-${id}`)?.classList.toggle('open'); }
+    function togglePlanB(id) { document.getElementById(`plan-b-panel-${id}`)?.classList.toggle('active'); }
+    function toggleStageP4N(id) { document.getElementById(`p4n-stage-panel-${id}`)?.classList.toggle('active'); }
+
+    function renderStageP4N(st) {
+      const panel = document.getElementById(`p4n-stage-panel-${st.id}`);
+      if (!panel) return;
+      const list = currentPark4NightFilter === 'all' ? st.p4nSuggestions : st.p4nSuggestions.filter(x => x.type === currentPark4NightFilter);
+      panel.innerHTML = `<div class="p4n-suggestions-list">${(list.length ? list : st.p4nSuggestions).map(x => `<div class="p4n-suggestion-card"><strong>${x.name}</strong><span>${x.detail}</span></div>`).join('')}</div>`;
+    }
+
+    function setPark4NightFilter(f, btn) {
+      currentPark4NightFilter = f;
+      document.querySelectorAll('.p4n-chip').forEach(b => b.classList.toggle('active', b === btn));
+      STAGES.forEach(renderStageP4N);
+      refreshPark4NightUi();
+    }
+
+    function refreshPark4NightUi() {
+      const sel = document.getElementById('p4n-zone-select');
+      const prev = sel.value;
+      sel.innerHTML = STAGES.map(s => `<option value="${s.id}">${s.day} • ${s.p4nQuery}</option>`).join('');
+      if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+      const custom = document.getElementById('p4n-custom-query').value.trim();
+      const st = STAGES.find(s => String(s.id) === sel.value) || STAGES[0];
+      const q = custom || st.p4nQuery;
+      document.getElementById('p4n-open-link').href = getPark4NightUrl(q);
+      document.getElementById('p4n-status-text').textContent = `Zone : ${q} • Filtre : ${currentPark4NightFilter}`;
+    }
+
+    function onPark4NightZoneChange() {
+      document.getElementById('p4n-custom-query').value = '';
+      refreshPark4NightUi();
+      const st = STAGES.find(s => String(s.id) === document.getElementById('p4n-zone-select').value);
+      if (st && map) map.setView(st.coords, 9);
+    }
+
+    async function loadWeather(st) {
+      const el = document.getElementById(`weather-stage-${st.id}`);
+      if (!el) return;
+      try {
+        const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${st.coords[0]}&longitude=${st.coords[1]}&current=temperature_2m&timezone=auto`);
+        const d = await r.json();
+        if (d.current && typeof d.current.temperature_2m === 'number') {
+          el.textContent = `🌤️ ${Math.round(d.current.temperature_2m)}°C`;
+        }
+      } catch (e) { el.textContent = '🌤️ Météo hors ligne'; }
+    }
+
+    async function drawOsrmLoop() {
+      if (!map || typeof L === 'undefined') return;
+      if (routeLayer) { map.removeLayer(routeLayer); routeLayer = null; }
+      if (!markersLayer) markersLayer = L.layerGroup().addTo(map);
+      markersLayer.clearLayers();
+
+      const pts = [];
+      STAGES.forEach(s => {
+        const v = s.routeVariants && s.routeVariants[0];
+        if (v && Array.isArray(v.waypoints)) {
+          v.waypoints.forEach(wp => {
+            const last = pts[pts.length - 1];
+            if (!last || last[0] !== wp[0] || last[1] !== wp[1]) pts.push(wp);
+          });
+        }
+      });
+      if (!pts.length) pts.push(SEGRE_COORDS);
+
+      routeLayer = L.polyline(pts, { color: '#C2593F', weight: 3.5, dashArray: '6,8' }).addTo(map);
+
+      try {
+        const coordStr = pts.map(p => `${p[1]},${p[0]}`).join(';');
+        const resp = await fetch(`https://router.project-osrm.org/route/v1/driving/${coordStr}?overview=full&geometries=geojson`);
+        const data = await resp.json();
+        if (data.routes && data.routes[0]) {
+          const latlngs = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
+          if (routeLayer) map.removeLayer(routeLayer);
+          routeLayer = L.polyline(latlngs, { color: '#C2593F', weight: 4.5, opacity: 0.92 }).addTo(map);
+          const km = Math.round(data.routes[0].distance / 1000);
+          document.getElementById('route-mode-status').textContent = `Tracé routier OSRM (${currentDuration}j) : ~${km} km • © Esri & Leaflet`;
+        }
+      } catch (e) {
+        document.getElementById('route-mode-status').textContent = `Tracé de liaison (${currentDuration}j) • © Esri & Leaflet`;
+      }
+
+      const startIcon = L.divIcon({ className: '', html: '<div class="custom-pin start-pin">S</div>', iconSize: [32,32], iconAnchor: [16,16] });
+      L.marker(SEGRE_COORDS, { icon: startIcon }).addTo(markersLayer).bindPopup('<strong>Départ / Retour • Segré-en-Anjou Bleu</strong>');
+
+      STAGES.forEach(s => {
+        const icon = L.divIcon({ className: '', html: `<div class="custom-pin">${s.id}</div>`, iconSize: [32,32], iconAnchor: [16,16] });
+        const m = L.marker(s.coords, { icon }).addTo(markersLayer).bindPopup(`<strong>${s.day} • ${s.title}</strong>`);
+        m.on('click', () => {
+          document.getElementById('p4n-zone-select').value = String(s.id);
+          refreshPark4NightUi();
+        });
+      });
+
+      const bounds = routeLayer ? routeLayer.getBounds() : L.latLngBounds(pts);
+      if (bounds && bounds.isValid()) map.fitBounds(bounds, { padding: [35,35] });
+    }
+
+    function focusStageOnMap(id, scroll) {
+      const st = STAGES.find(s => s.id === id);
+      if (!st || !map) return;
+      document.querySelectorAll('.map-pill').forEach(b => b.classList.toggle('active', Number(b.dataset.id) === id));
+      document.getElementById('p4n-zone-select').value = String(id);
+      refreshPark4NightUi();
+      map.setView(st.coords, 9);
+      if (scroll) document.getElementById('carte').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function initMap() {
+      if (typeof L === 'undefined') return;
+      map = L.map('roadtrip-map').setView([47.9, -2.5], 7);
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles &copy; Esri' }).addTo(map);
+      customMarkersLayer = L.layerGroup().addTo(map);
+      try { customPins = JSON.parse(localStorage.getItem('bretagne_v4_pins') || '[]'); } catch (e) { customPins = []; }
+      renderCustomPins();
+      drawOsrmLoop();
+
+      document.getElementById('reset-map-btn').onclick = () => drawOsrmLoop();
+      document.getElementById('toggle-pin-mode-btn').onclick = function() {
+        pinMode = !pinMode;
+        this.classList.toggle('pin-mode-active', pinMode);
+        map.getContainer().style.cursor = pinMode ? 'crosshair' : '';
+      };
+      document.getElementById('clear-custom-pins-btn').onclick = () => {
+        customPins = [];
+        localStorage.removeItem('bretagne_v4_pins');
+        renderCustomPins();
+      };
+      document.getElementById('locate-gps-btn').onclick = () => {
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(pos => {
+            const c = [pos.coords.latitude, pos.coords.longitude];
+            map.setView(c, 11);
+            const icon = L.divIcon({ className: '', html: '<div class="custom-pin gps-pin">●</div>', iconSize: [32,32], iconAnchor: [16,16] });
+            L.marker(c, { icon }).addTo(map).bindPopup('Ma position GPS').openPopup();
+          });
+        }
+      };
+      map.on('click', e => {
+        if (!pinMode) return;
+        const name = prompt('Nom du point :', `Spot ${customPins.length + 1}`);
+        if (name === null) return;
+        customPins.push({ lat: e.latlng.lat, lng: e.latlng.lng, label: name || 'Spot' });
+        localStorage.setItem('bretagne_v4_pins', JSON.stringify(customPins));
+        renderCustomPins();
+      });
+    }
+
+    function renderCustomPins() {
+      if (!customMarkersLayer) return;
+      customMarkersLayer.clearLayers();
+      customPins.forEach(p => {
+        const icon = L.divIcon({ className: '', html: '<div class="custom-pin spot-pin">★</div>', iconSize: [30,30], iconAnchor: [15,15] });
+        L.marker([p.lat, p.lng], { icon }).addTo(customMarkersLayer).bindPopup(`📌 ${p.label}`);
+      });
+    }
+
+    function renderMapPills() {
+      document.getElementById('map-pills').innerHTML = STAGES.map(s => `<button type="button" class="map-pill" data-id="${s.id}" onclick="focusStageOnMap(${s.id}, false)">${s.day}</button>`).join('');
+    }
+
+    function setTripDuration(days) {
+      currentDuration = days === 3 ? 3 : 2;
+      document.getElementById('mode-btn-2').classList.toggle('active', currentDuration === 2);
+      document.getElementById('mode-btn-3').classList.toggle('active', currentDuration === 3);
+      if (currentDuration === 3) {
+        STAGES = buildStages3();
+        document.getElementById('hero-duration-pill').textContent = 'Version 3 jours • Rythme souple';
+        document.getElementById('hero-etapes-cta').textContent = 'Consulter les 3 étapes';
+        document.getElementById('map-section-title').textContent = 'Carte interactive de la boucle (3 étapes)';
+        document.getElementById('stages-section-title').textContent = 'Fiches détaillées des 3 étapes';
+        document.getElementById('stat-distance').textContent = '~560 km';
+        document.getElementById('stat-days').textContent = '3 jours';
+        document.getElementById('stat-nights-note').textContent = '2 nuits en Berlingo aménagé';
+        document.getElementById('b-days').value = 3;
+        document.getElementById('b-nights').value = 2;
+      } else {
+        STAGES = JSON.parse(JSON.stringify(BASE_STAGES_2));
+        document.getElementById('hero-duration-pill').textContent = 'Version 2 jours • Boucle hivernale';
+        document.getElementById('hero-etapes-cta').textContent = 'Consulter les 2 étapes';
+        document.getElementById('map-section-title').textContent = 'Carte interactive de la boucle (2 étapes)';
+        document.getElementById('stages-section-title').textContent = 'Fiches détaillées des 2 étapes';
+        document.getElementById('stat-distance').textContent = '~520 km';
+        document.getElementById('stat-days').textContent = '2 jours';
+        document.getElementById('stat-nights-note').textContent = '1 nuit en Berlingo aménagé';
+        document.getElementById('b-days').value = 2;
+        document.getElementById('b-nights').value = 1;
+      }
+      renderStages();
+      renderMapPills();
+      refreshPark4NightUi();
+      calcBudget();
+      drawOsrmLoop();
+    }
+
+    function calcBudget() {
+      const trav = Math.max(1, +document.getElementById('b-travelers').value || 1);
+      const days = Math.max(1, +document.getElementById('b-days').value || 1);
+      const nights = Math.max(0, +document.getElementById('b-nights').value || 0);
+      const np = Math.max(0, +document.getElementById('b-night-price').value || 0);
+      const fuel = Math.max(0, +document.getElementById('b-fuel').value || 0);
+      const tolls = Math.max(0, +document.getElementById('b-tolls').value || 0);
+      const food = Math.max(0, +document.getElementById('b-food').value || 0);
+      const extras = Math.max(0, +document.getElementById('b-extras').value || 0);
+      const tn = nights * np, tf = food * days * trav, tot = fuel + tolls + tn + tf + extras;
+      document.getElementById('res-total').textContent = `${tot} €`;
+      document.getElementById('res-per-person').textContent = `${(tot/trav).toFixed(0)} €`;
+      document.getElementById('res-per-day-person').textContent = `${(tot/trav/days).toFixed(0)} €`;
+      document.getElementById('bd-fuel').textContent = `${fuel} €`;
+      document.getElementById('bd-tolls').textContent = `${tolls} €`;
+      document.getElementById('bd-nights').textContent = `${tn} €`;
+      document.getElementById('bd-food').textContent = `${tf} €`;
+      document.getElementById('bd-extras').textContent = `${extras} €`;
+    }
+
+    function initChecklist() {
+      const grid = document.getElementById('checklist-grid');
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem('bretagne_v4_chk') || '{}'); } catch (e) {}
+      const upd = () => {
+        const c = Object.values(saved).filter(Boolean).length;
+        document.getElementById('checklist-count').textContent = `${c} / ${CHECKLIST_ITEMS.length} validés`;
+        document.getElementById('checklist-progress').style.width = `${Math.round(c/CHECKLIST_ITEMS.length*100)}%`;
+      };
+      grid.innerHTML = '';
+      CHECKLIST_ITEMS.forEach((lbl, i) => {
+        const lab = document.createElement('label');
+        lab.className = 'check-item' + (saved[i] ? ' checked' : '');
+        const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!saved[i];
+        cb.onchange = () => { saved[i] = cb.checked; lab.classList.toggle('checked', cb.checked); localStorage.setItem('bretagne_v4_chk', JSON.stringify(saved)); upd(); };
+        const sp = document.createElement('span'); sp.textContent = lbl;
+        lab.append(cb, sp); grid.appendChild(lab);
+      });
+      document.getElementById('reset-checklist-btn').onclick = () => { saved = {}; localStorage.removeItem('bretagne_v4_chk'); initChecklist(); };
+      upd();
+    }
+
+    function initNotes() {
+      const ids = ['note-general', 'note-addresses', 'note-memories'];
+      let d = {};
+      try { d = JSON.parse(localStorage.getItem('bretagne_v4_notes') || '{}'); } catch (e) {}
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        el.value = d[id] || '';
+        el.oninput = () => {
+          d[id] = el.value;
+          localStorage.setItem('bretagne_v4_notes', JSON.stringify(d));
+          document.getElementById('save-status').textContent = '✓ Sauvegardé localement';
+        };
+      });
+      document.getElementById('clear-notes-btn').onclick = () => { ids.forEach(id => document.getElementById(id).value = ''); localStorage.removeItem('bretagne_v4_notes'); };
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderStages();
+      renderCulture();
+      renderVanSpots();
+      renderMapPills();
+      refreshPark4NightUi();
+      initChecklist();
+      initNotes();
+      ['b-travelers','b-days','b-nights','b-night-price','b-fuel','b-tolls','b-food','b-extras'].forEach(id => document.getElementById(id).addEventListener('input', calcBudget));
+      calcBudget();
+      document.getElementById('expand-all-btn').onclick = () => document.querySelectorAll('.stage-card').forEach(c => c.classList.add('open'));
+      document.getElementById('collapse-all-btn').onclick = () => document.querySelectorAll('.stage-card').forEach(c => c.classList.remove('open'));
+      initMap();
+    });
+  </script>
+</body>
+</html>
